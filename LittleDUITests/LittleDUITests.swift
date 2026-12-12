@@ -84,6 +84,15 @@ final class LittleDUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Оформление"].waitForExistence(timeout: 10))
 
         selectSegment("settings-theme", option: theme, app: app)
+
+        // The scheme picker sits below the fold at the medium detent.
+        let schemePicker = app.segmentedControls["settings-scheme"]
+        for _ in 0..<4 {
+            if schemePicker.exists && schemePicker.isHittable {
+                break
+            }
+            app.swipeUp()
+        }
         selectSegment("settings-scheme", option: scheme, app: app)
 
         tap("settings-done", app: app)

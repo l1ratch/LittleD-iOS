@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -57,8 +58,8 @@ def main():
         print(f"::warning::No result bundle at {result}; skipping screenshots.")
         return 0
 
-    raw = destination / "raw"
-    raw.mkdir(parents=True, exist_ok=True)
+    temporary = tempfile.TemporaryDirectory()
+    raw = Path(temporary.name)
 
     try:
         subprocess.run(
@@ -76,6 +77,7 @@ def main():
         )
     except Exception as error:  # noqa: BLE001 - CI should keep the original logs
         print(f"::warning::xcresulttool export failed: {error}")
+        temporary.cleanup()
         return 0
 
     manifest = raw / "manifest.json"

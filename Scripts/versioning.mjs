@@ -29,9 +29,9 @@ for (let index = 1; index < argv.length; index += 1) {
 
 if (!tag) fail("pass --tag v1.2.3 (or v1.2.3-beta.1)");
 
-const match = /^v(\d+\.\d+\.\d+)(?:-(beta|rc)\.(\d+))?$/.exec(tag.trim());
+const match = /^v(\d+(?:\.\d+){1,2})(?:-(beta|rc)\.(\d+))?$/.exec(tag.trim());
 if (!match) {
-  fail(`invalid tag "${tag}". Expected v1.2.3, v1.2.3-beta.1 or v1.2.3-rc.1`);
+  fail(`invalid tag "${tag}". Expected v1.0, v1.0.0, v1.0.0-beta.1 or v1.0.0-rc.1`);
 }
 
 const version = match[1];
