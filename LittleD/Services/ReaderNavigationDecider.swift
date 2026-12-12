@@ -26,7 +26,7 @@ final class ReaderNavigationDecider: WebPage.NavigationDeciding {
             if let openExternalURL {
                 openExternalURL(url)
             } else {
-                UIApplication.shared.open(url)
+                _ = await UIApplication.shared.open(url)
             }
             return .cancel
         default:

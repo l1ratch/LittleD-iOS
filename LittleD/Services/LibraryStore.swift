@@ -16,7 +16,7 @@ final class LibraryStore {
     @ObservationIgnored private let fileManager: FileManager
     @ObservationIgnored private var hasBootstrapped = false
 
-    nonisolated init(libraryURL: URL? = nil, fileManager: FileManager = .default) {
+    init(libraryURL: URL? = nil, fileManager: FileManager = .default) {
         self.fileManager = fileManager
         self.libraryURL = libraryURL ?? Self.defaultLibraryURL(fileManager: fileManager)
     }
