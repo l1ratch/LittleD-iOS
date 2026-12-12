@@ -22,7 +22,13 @@ struct DocumentFile: Identifiable, Hashable, Sendable {
     }
 
     var formattedModifiedDate: String {
-        modifiedAt.formatted(date: .abbreviated, time: .shortened)
+        modifiedAt.formatted(
+            Date.FormatStyle(
+                date: .abbreviated,
+                time: .shortened,
+                locale: Locale(identifier: "ru_RU")
+            )
+        )
     }
 
     var accessibilityDescription: String {

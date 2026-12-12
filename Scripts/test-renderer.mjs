@@ -186,6 +186,40 @@ test("A large document renders all h1-h4 headings without losing uniqueness", as
   window.close();
 });
 
+test("Quarto front matter renders as a text-only header", async () => {
+  const { window, LittleD } = await createRenderer();
+  const result = JSON.parse(
+    await LittleD.renderJSON({
+      text: "# Раздел\n\nТекст",
+      format: "markdown",
+      theme: "notion",
+      scheme: "light",
+      fontScale: 1,
+      meta: {
+        title: 'Анализ <img src=x onerror="window.__metaXss = 1">',
+        properties: [
+          { label: "Автор", value: "Команда <b>LittleD</b>" },
+          { label: "", value: "без метки" },
+          { label: "Дата", value: "2026-02-14" }
+        ]
+      }
+    })
+  );
+
+  const meta = window.document.querySelector(".doc-meta");
+  assert.ok(meta, "metadata header must exist");
+  assert.ok(meta.querySelector(".doc-meta-title").textContent.includes("<img"));
+  assert.equal(window.document.querySelectorAll(".doc-meta img").length, 0);
+  assert.equal(window.document.querySelectorAll(".doc-meta b").length, 0);
+  assert.equal(window.__metaXss, undefined);
+  assert.equal(
+    Array.from(meta.querySelectorAll("dt"), (node) => node.textContent).join("|"),
+    "Автор|Дата"
+  );
+  assert.equal(result.headings.length, 1);
+  window.close();
+});
+
 test("Empty HTML document produces an empty table of contents", async () => {
   const { window, LittleD } = await createRenderer();
   const frame = window.document.createElement("iframe");

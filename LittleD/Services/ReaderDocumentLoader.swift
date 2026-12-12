@@ -9,6 +9,7 @@ enum ReaderDocumentLoader {
     struct LoadedDocument: Sendable, Equatable {
         let text: String
         let format: DocumentFormat
+        let frontMatter: QuartoPreprocessor.FrontMatter
         let warnings: [String]
 
         var isEmpty: Bool {
@@ -29,6 +30,7 @@ enum ReaderDocumentLoader {
             return LoadedDocument(
                 text: output.markdown,
                 format: format,
+                frontMatter: output.frontMatter,
                 warnings: output.warnings
             )
         }.value

@@ -47,6 +47,7 @@ struct ReaderDocumentLoaderTests {
         #expect(loaded.text.contains("# Выводы"))
         #expect(loaded.text.contains("> [!NOTE]"))
         #expect(!loaded.text.contains("title:"))
+        #expect(loaded.frontMatter.title == "Отчёт")
     }
 
     @Test("UTF-16 documents are decoded")

@@ -44,7 +44,7 @@ Scripts/ci            Xcode/simulator selection, screenshot export, job summary
 
 - The reader is WebKit for SwiftUI: a `WebPage` per document, `WebView(page)` on screen, and a `ReaderNavigationDecider` supplied at page creation.
 - `ReaderPageModel` loads `Web/template.html` through `page.load(URLRequest(url:))`; the template's file URL is the document base URL, so `vendor/`, `css/` and KaTeX `fonts/` resolve relative to the bundled `Web/` directory offline.
-- The document payload is `{ text, format, theme, scheme, fontScale }` passed as `callJavaScript` arguments to `LittleD.renderJSON(payload)`; `renderJSON` resolves only after an HTML iframe has laid out, so headings are available immediately.
+- The document payload is `{ text, format, theme, scheme, fontScale, meta }` passed as `callJavaScript` arguments to `LittleD.renderJSON(payload)`; `renderJSON` resolves only after an HTML iframe has laid out, so headings are available immediately. Quarto front matter travels in `meta` and becomes a text-only header created with `textContent`.
 - `LittleD.getActiveHeadingId()` is called when the TOC sheet opens (not on scroll events); `LittleD.setFontScale(scale)` applies A-/A+ without a reload; theme and scheme use `setTheme`/`setScheme`. Rapid changes go through `LittleD.applySettings({ theme, scheme, fontScale })` and converge to the last value.
 - `http`, `https`, `mailto` and `tel` navigations are cancelled by the policy and opened through SwiftUI's `openURL`; `file` and `about` stay in the page; `#` anchors scroll inside the document or its HTML iframe.
 - HTML documents keep their own typography and colour; the A-/A+ scale and Notion/GitHub themes apply to Markdown and Quarto.

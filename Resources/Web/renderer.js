@@ -576,6 +576,19 @@
     }
   }
 
+  // Matches the CSS inset under the Liquid Glass navigation bar.
+  function readerScrollMargin() {
+    try {
+      var value = window.getComputedStyle(document.documentElement).getPropertyValue(
+        "--reader-scroll-margin"
+      );
+      var parsed = parseFloat(value);
+      return isFinite(parsed) ? parsed : 128;
+    } catch (error) {
+      return 128;
+    }
+  }
+
   function scrollToTarget(target) {
     try {
       target.scrollIntoView({
@@ -730,7 +743,7 @@
       var target = doc && doc.getElementById(id);
       if (!target) return;
       var frameTop = frame.getBoundingClientRect().top + (window.pageYOffset || 0);
-      scrollWindowTo(frameTop + target.getBoundingClientRect().top - 16);
+      scrollWindowTo(frameTop + target.getBoundingClientRect().top - readerScrollMargin());
     } catch (error) {
       // Cross-origin frame: nothing to scroll to.
     }
@@ -906,7 +919,7 @@
     }
 
     if (nodes.length === 0) return "";
-    var threshold = 28;
+    var threshold = readerScrollMargin();
     var current = nodes[0].id;
     for (var nodeIndex = 0; nodeIndex < nodes.length; nodeIndex += 1) {
       if (nodes[nodeIndex].top <= threshold) current = nodes[nodeIndex].id;
@@ -926,6 +939,51 @@
     if (typeof settings.scheme === "string") applyScheme(settings.scheme);
     if (settings.fontScale !== undefined) applyFontScale(settings.fontScale);
     return true;
+  }
+
+  // Front matter becomes a native DOM header built with textContent, so values
+  // can never act as markup.
+  function renderDocumentMeta(meta) {
+    if (!meta || typeof meta !== "object") return null;
+
+    var title = typeof meta.title === "string" ? meta.title.trim() : "";
+    var properties = Array.isArray(meta.properties) ? meta.properties : [];
+    if (!title && properties.length === 0) return null;
+
+    var header = document.createElement("header");
+    header.className = "doc-meta";
+
+    if (title) {
+      var titleNode = document.createElement("p");
+      titleNode.className = "doc-meta-title";
+      titleNode.textContent = title;
+      header.appendChild(titleNode);
+    }
+
+    var visible = [];
+    for (var index = 0; index < properties.length; index += 1) {
+      var property = properties[index];
+      if (!property || typeof property !== "object") continue;
+      var label = typeof property.label === "string" ? property.label.trim() : "";
+      var value = typeof property.value === "string" ? property.value.trim() : "";
+      if (!label || !value) continue;
+      visible.push({ label: label, value: value });
+    }
+
+    if (visible.length > 0) {
+      var list = document.createElement("dl");
+      for (var propertyIndex = 0; propertyIndex < visible.length; propertyIndex += 1) {
+        var term = document.createElement("dt");
+        term.textContent = visible[propertyIndex].label;
+        var description = document.createElement("dd");
+        description.textContent = visible[propertyIndex].value;
+        list.appendChild(term);
+        list.appendChild(description);
+      }
+      header.appendChild(list);
+    }
+
+    return header;
   }
 
   function scrollToTop() {
@@ -964,10 +1022,14 @@
       stopFrameObserver();
       if (!text.trim()) {
         container.innerHTML = '<p class="empty">Документ пуст.</p>';
+        var emptyMeta = renderDocumentMeta(data.meta);
+        if (emptyMeta) container.prepend(emptyMeta);
         state.headings = [];
       } else {
         var rendered = renderMarkdown(text);
         container.innerHTML = rendered.html;
+        var metaHeader = renderDocumentMeta(data.meta);
+        if (metaHeader) container.prepend(metaHeader);
         state.headings = rendered.headings;
         renderMath(container);
         transformCallouts(container);

@@ -25,8 +25,10 @@ def human_name(entry):
         or entry.get("name")
         or ""
     )
-    # XCTest appends "_<index>_<UUID>" to attachment names.
-    name = re.sub(r"_[0-9]+_[0-9A-Fa-f-]{6,}$", "", str(name))
+    # XCTest appends "_<index>_<UUID>" before the extension.
+    name = re.sub(
+        r"_[0-9]+_[0-9A-Fa-f-]{6,}(?=\.(?:png|jpe?g)$|$)", "", str(name)
+    )
     name = re.sub(r"[^A-Za-z0-9._ -]+", "-", name).strip(" .-")
     if not name:
         name = "screenshot"
@@ -98,6 +100,9 @@ def main():
             continue
 
         name = human_name(entry)
+        if not re.match(r"^\d{2}-", name):
+            # XCTest diagnostics and UI snapshots are not reader screenshots.
+            continue
         candidate = name
         counter = 2
         while candidate in used or (destination / candidate).exists():

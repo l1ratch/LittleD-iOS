@@ -10,6 +10,21 @@
 :root {
   /* Reader A-/A+ multiplier, set by LittleD.setFontScale(). */
   --reader-font-scale: 1;
+  /* Room under the Liquid Glass navigation bar, used for the first screen and
+     for scroll targets. Kept in CSS so TOC scrolling matches the visual inset. */
+  --reader-scroll-margin: 128px;
+}
+
+@media (max-height: 500px) {
+  :root {
+    --reader-scroll-margin: 88px;
+  }
+}
+
+@media (min-width: 720px) {
+  :root {
+    --reader-scroll-margin: 104px;
+  }
 }
 
 html {
@@ -48,12 +63,12 @@ body {
 .content {
   max-width: 46rem;
   margin: 0 auto;
-  padding: 32px 22px 96px;
+  padding: var(--reader-scroll-margin) 22px 96px;
 }
 
 @media (min-width: 720px) {
   .content {
-    padding-top: 48px;
+    padding-top: var(--reader-scroll-margin);
     padding-bottom: 120px;
   }
 }
@@ -79,7 +94,7 @@ h6 {
   line-height: 1.25;
   letter-spacing: -0.012em;
   margin: 2em 0 0.65em;
-  scroll-margin-top: 16px;
+  scroll-margin-top: var(--reader-scroll-margin, 128px);
 }
 
 h1 {
@@ -228,6 +243,43 @@ mark {
   color: inherit;
   border-radius: 2px;
   padding: 0 0.1em;
+}
+
+/* MARK: Document metadata (Quarto front matter) */
+
+.doc-meta {
+  margin: 0 0 2.2em;
+  padding-bottom: 1.4em;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-meta-title {
+  margin: 0 0 0.6em;
+  color: var(--fg);
+  font-size: 1.85em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.doc-meta dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35em 0.9em;
+  margin: 0;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.doc-meta dt {
+  color: var(--fg);
+  font-weight: 620;
+}
+
+.doc-meta dd {
+  margin: 0;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
 }
 
 /* MARK: Inline code */

@@ -120,7 +120,8 @@ final class ReaderPageModel {
             "format": loaded.format.isMarkdownFamily ? "markdown" : "html",
             "theme": theme.rawValue,
             "scheme": scheme.rawValue,
-            "fontScale": ReaderSettings.clampedFontScale(fontScale)
+            "fontScale": ReaderSettings.clampedFontScale(fontScale),
+            "meta": documentMeta(from: loaded.frontMatter)
         ]
 
         let output = try await page.callJavaScript(
@@ -132,6 +133,23 @@ final class ReaderPageModel {
             throw ReaderPageError.rendererUnavailable
         }
         return try JSONDecoder().decode(RenderResult.self, from: data)
+    }
+
+    /// Front matter is rendered by the web engine as text nodes, never as HTML.
+    private func documentMeta(
+        from frontMatter: QuartoPreprocessor.FrontMatter
+    ) -> [String: Any] {
+        var meta: [String: Any] = [:]
+        if let title = frontMatter.title {
+            meta["title"] = title
+        }
+        let properties = frontMatter.displayProperties
+        if !properties.isEmpty {
+            meta["properties"] = properties.map { property in
+                ["label": property.label, "value": property.value]
+            }
+        }
+        return meta
     }
 
     // MARK: - Live settings
