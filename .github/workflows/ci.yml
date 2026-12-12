@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install renderer test dependencies
+        run: npm ci
+
+      - name: Regenerate Xcode project
+        run: node Scripts/generate-project.mjs
+
+      - name: Project must match the generator
+        run: git diff --exit-code -- LittleD.xcodeproj
+
+      - name: Validate project structure
+        run: node Scripts/validate-project.mjs
+
+      - name: Verify offline web engine
+        run: node Scripts/verify-web.mjs
+
+      - name: Validate Info.plist
+        run: |
+          python3 -c "import plistlib; plistlib.load(open('LittleD/Info.plist','rb')); print('Info.plist OK')"
+
+      - name: Renderer edge-case tests
+        run: npm test
+
+      - name: Validate release tag parser
+        run: node Scripts/versioning.mjs resolve --tag v1.2.3 --build 42
+
+  ios:
+    name: Build, unit tests and UI screenshots
+    needs: static
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Select Xcode 26
+        run: bash Scripts/ci/select-xcode.sh
+
+      - name: Generate project
+        run: node Scripts/generate-project.mjs
+
+      - name: Validate generated project
+        run: node Scripts/validate-project.mjs
+
+      - name: Select iPhone simulator
+        run: |
+          SIMULATOR_UDID="$(python3 Scripts/ci/select-simulator.py)"
+          echo "SIMULATOR_UDID=${SIMULATOR_UDID}" >> "$GITHUB_ENV"
+
+      - name: Build and run LittleDTests + LittleDUITests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project LittleD.xcodeproj \
+            -scheme LittleD \
+            -destination "id=${SIMULATOR_UDID}" \
+            -resultBundlePath TestResults.xcresult \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            | tee xcodebuild-test.log
+
+      - name: Export screenshots
+        if: always()
+        run: python3 Scripts/ci/export-screenshots.py TestResults.xcresult Screenshots
+
+      - name: Screenshot gallery in job summary
+        if: always()
+        run: python3 Scripts/ci/summary.py Screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LittleD-screenshots
+          path: Screenshots
+          if-no-files-found: ignore
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LittleD-test-log
+          path: xcodebuild-test.log
+          if-no-files-found: ignore
+
+      - name: Upload result bundle on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LittleD-xcresult
+          path: TestResults.xcresult
+          if-no-files-found: ignore

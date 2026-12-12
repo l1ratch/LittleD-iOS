@@ -1,0 +1,115 @@
+/* Notion reading style — warm neutrals, soft rules, quiet accents. */
+
+:root[data-scheme="light"] .theme-notion,
+:root[data-scheme="light"] body.theme-notion {
+  --bg: #ffffff;
+  --fg: #37352f;
+  --fg-muted: #787774;
+  --border: #e9e9e7;
+  --accent: #2383e2;
+  --selection-bg: rgba(35, 131, 226, 0.18);
+  --code-bg: #f7f6f3;
+  --code-border: #e9e9e7;
+  --code-fg: #37352f;
+  --inline-code-bg: #f1f1ef;
+  --table-border: #e9e9e7;
+  --table-header-bg: #f7f6f3;
+  --callout-note: #2383e2;
+  --callout-tip: #0f7b6c;
+  --callout-important: #6940a5;
+  --callout-warning: #cb912f;
+  --callout-caution: #e03e3e;
+  --hl-keyword: #a626a4;
+  --hl-string: #50a14f;
+  --hl-number: #986801;
+  --hl-comment: #a0a1a7;
+  --hl-function: #4078f2;
+  --hl-type: #c18401;
+  --hl-variable: #e45649;
+  --hl-meta: #986801;
+}
+
+:root[data-scheme="dark"] .theme-notion,
+:root[data-scheme="dark"] body.theme-notion {
+  --bg: #191919;
+  --fg: #e6e6e4;
+  --fg-muted: #9b9b98;
+  --border: #2f2f2f;
+  --accent: #529cca;
+  --selection-bg: rgba(82, 156, 202, 0.32);
+  --code-bg: #202020;
+  --code-border: #2f2f2f;
+  --code-fg: #e6e6e4;
+  --inline-code-bg: #2a2a2a;
+  --table-border: #2f2f2f;
+  --table-header-bg: #202020;
+  --callout-note: #529cca;
+  --callout-tip: #4dab9a;
+  --callout-important: #9a6dd7;
+  --callout-warning: #d9a343;
+  --callout-caution: #ff7369;
+  --hl-keyword: #c678dd;
+  --hl-string: #98c379;
+  --hl-number: #d19a66;
+  --hl-comment: #5c6370;
+  --hl-function: #61afef;
+  --hl-type: #e5c07b;
+  --hl-variable: #e06c75;
+  --hl-meta: #d19a66;
+}
+
+.theme-notion {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: calc(16.5px * var(--reader-font-scale, 1));
+}
+
+.theme-notion h1 {
+  font-size: 2.05em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.theme-notion h2 {
+  font-size: 1.45em;
+  letter-spacing: -0.018em;
+}
+
+.theme-notion h3 {
+  font-size: 1.16em;
+}
+
+.theme-notion a {
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.theme-notion blockquote {
+  border-left-width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: color-mix(in srgb, var(--fg) 3.5%, transparent);
+  padding: 0.55em 0.9em;
+  color: var(--fg-muted);
+}
+
+.theme-notion .callout {
+  border-left: 0;
+  border-radius: 8px;
+  padding: 0.95em 1.05em 1em;
+  background: color-mix(in srgb, var(--callout-color) 7%, transparent);
+}
+
+.theme-notion .code-block {
+  border-radius: 8px;
+}
+
+.theme-notion th,
+.theme-notion td {
+  border-bottom-color: var(--table-border);
+}
+
+.theme-notion th {
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 0.82em;
+  letter-spacing: 0.02em;
+}

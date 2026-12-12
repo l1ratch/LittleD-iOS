@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+*.moved-aside
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# CI artifacts
+TestResults.xcresult/
+DerivedData/
+Screenshots/
+xcodebuild-test.log

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML-документ в LittleD</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1d1f24;
+    --muted: #6b7280;
+    --paper: #fbfaf7;
+    --rule: #e4e0d8;
+    --accent: #8a5a2b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #ecebe6;
+      --muted: #a1a1aa;
+      --paper: #17181b;
+      --rule: #2c2e33;
+      --accent: #e0b083;
+    }
+  }
+  html { background: var(--paper); }
+  body {
+    margin: 0 auto;
+    max-width: 46rem;
+    padding: 2.5rem 1.5rem 5rem;
+    color: var(--ink);
+    background: var(--paper);
+    font: 17px/1.7 "New York", "Iowan Old Style", Georgia, serif;
+  }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 .4rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.35rem; margin: 2.6rem 0 .6rem; }
+  h3 { font-size: 1.05rem; margin: 1.9rem 0 .4rem; letter-spacing: .01em; }
+  .byline { color: var(--muted); font-size: .95rem; margin-bottom: 2.2rem; }
+  .lede { font-size: 1.12rem; color: var(--ink); }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4rem 0; }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  blockquote {
+    margin: 1.6rem 0;
+    padding: .2rem 0 .2rem 1.1rem;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+    font-style: italic;
+  }
+  figure { margin: 2rem 0; }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: .55rem;
+    height: 150px;
+    padding: 1rem 1rem .4rem;
+    border: 1px solid var(--rule);
+    border-radius: .8rem;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+  .chart span {
+    flex: 1;
+    border-radius: .3rem .3rem 0 0;
+    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent));
+  }
+  figcaption { color: var(--muted); font-size: .85rem; margin-top: .5rem; text-align: center; }
+  code {
+    font: .92em/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    padding: .1em .35em;
+    border-radius: .3em;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 1.6rem 0; font-size: .95rem; }
+  th, td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  footer { margin-top: 3.5rem; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+  <article>
+    <h1>Документ со своими стилями</h1>
+    <p class="byline">Демонстрационный HTML · 14 февраля 2026</p>
+
+    <p class="lede">LittleD не перекрашивает HTML-документы: собственные шрифты, цвета и вёрстка остаются нетронутыми. Меняются только системная тема и плавный скролл.</p>
+
+    <blockquote>Если у документа нет своих стилей, ридер применяет базовую типографику выбранной темы.</blockquote>
+
+    <h2 id="section-typography">Типографика и ссылки</h2>
+    <p>Внешние ссылки открываются в системном браузере, например <a href="https://quarto.org">quarto.org</a>. А якорь <a href="#section-data">«Данные»</a> прокручивает страницу внутри ридера.</p>
+
+    <h2 id="section-data">Данные</h2>
+    <table>
+      <thead>
+        <tr><th>Метрика</th><th>Значение</th><th>Тренд</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Открытий</td><td>1 284</td><td>+12%</td></tr>
+        <tr><td>Среднее время</td><td>7 мин 40 с</td><td>+3%</td></tr>
+        <tr><td>Дочитываний</td><td>68%</td><td>−2%</td></tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <div class="chart" role="img" aria-label="Столбчатая диаграмма из пяти значений">
+        <span style="height: 38%"></span>
+        <span style="height: 62%"></span>
+        <span style="height: 48%"></span>
+        <span style="height: 86%"></span>
+        <span style="height: 71%"></span>
+      </div>
+      <figcaption>Собственная вёрстка документа сохраняется полностью.</figcaption>
+    </figure>
+
+    <h3 id="section-code">Код</h3>
+    <p>Строка кода: <code>document.body.dataset.theme = "github"</code>.</p>
+
+    <hr>
+
+    <h2 id="section-notes">Заметки</h2>
+    <p>Проверьте переключение светлой и тёмной темы: этот документ использует <code>prefers-color-scheme</code> и должен следовать системе без перезагрузки.</p>
+
+    <footer>© 2026 LittleD demo</footer>
+  </article>
+</body>
+</html>

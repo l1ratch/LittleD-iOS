@@ -1,0 +1,16 @@
+{
+  "name": "littled-web-tests",
+  "private": true,
+  "type": "module",
+  "description": "Offline web renderer tests for LittleD (jsdom).",
+  "scripts": {
+    "test": "node Scripts/test-renderer.mjs",
+    "test:web": "node Scripts/test-renderer.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

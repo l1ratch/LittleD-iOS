@@ -1,0 +1,137 @@
+/* GitHub reading style — cool greys, crisp rules, boxed tables. */
+
+:root[data-scheme="light"] .theme-github,
+:root[data-scheme="light"] body.theme-github {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --fg-muted: #59636e;
+  --border: #d1d9e0;
+  --accent: #0969da;
+  --selection-bg: rgba(84, 174, 255, 0.35);
+  --code-bg: #f6f8fa;
+  --code-border: #d1d9e0;
+  --code-fg: #1f2328;
+  --inline-code-bg: rgba(175, 184, 193, 0.2);
+  --table-border: #d1d9e0;
+  --table-header-bg: #f6f8fa;
+  --callout-note: #0969da;
+  --callout-tip: #1a7f37;
+  --callout-important: #8250df;
+  --callout-warning: #9a6700;
+  --callout-caution: #d1242f;
+  --hl-keyword: #cf222e;
+  --hl-string: #0a3069;
+  --hl-number: #0550ae;
+  --hl-comment: #6e7781;
+  --hl-function: #8250df;
+  --hl-type: #953800;
+  --hl-variable: #953800;
+  --hl-meta: #116329;
+}
+
+:root[data-scheme="dark"] .theme-github,
+:root[data-scheme="dark"] body.theme-github {
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --fg-muted: #9198a1;
+  --border: #3d444d;
+  --accent: #4493f8;
+  --selection-bg: rgba(56, 139, 253, 0.4);
+  --code-bg: #151b23;
+  --code-border: #3d444d;
+  --code-fg: #e6edf3;
+  --inline-code-bg: rgba(101, 108, 118, 0.2);
+  --table-border: #3d444d;
+  --table-header-bg: #151b23;
+  --callout-note: #4493f8;
+  --callout-tip: #3fb950;
+  --callout-important: #ab7df8;
+  --callout-warning: #d29922;
+  --callout-caution: #f85149;
+  --hl-keyword: #ff7b72;
+  --hl-string: #a5d6ff;
+  --hl-number: #79c0ff;
+  --hl-comment: #8b949e;
+  --hl-function: #d2a8ff;
+  --hl-type: #ffa657;
+  --hl-variable: #ffa657;
+  --hl-meta: #7ee787;
+}
+
+.theme-github {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: calc(16px * var(--reader-font-scale, 1));
+  line-height: 1.62;
+}
+
+.theme-github h1 {
+  font-size: 2em;
+  font-weight: 600;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+
+.theme-github h2 {
+  font-size: 1.5em;
+  font-weight: 600;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+
+.theme-github h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.theme-github a {
+  text-decoration-thickness: 1.5px;
+}
+
+.theme-github blockquote {
+  border-left-width: 4px;
+  border-left-color: var(--border);
+  color: var(--fg-muted);
+  padding: 0.1em 0 0.1em 1em;
+}
+
+.theme-github .callout {
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--callout-color) 10%, transparent);
+}
+
+.theme-github .code-block {
+  border-radius: 6px;
+}
+
+.theme-github .code-head {
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+
+.theme-github .table-scroll {
+  border: 1px solid var(--table-border);
+  border-radius: 6px;
+}
+
+.theme-github table {
+  font-size: 0.9em;
+}
+
+.theme-github th,
+.theme-github td {
+  border-right: 1px solid var(--table-border);
+}
+
+.theme-github th:last-child,
+.theme-github td:last-child {
+  border-right: 0;
+}
+
+.theme-github tbody tr:nth-child(2n) {
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+}
+
+.theme-github tbody tr:last-child td {
+  border-bottom: 0;
+}

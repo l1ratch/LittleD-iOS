@@ -1,0 +1,162 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.0 or v1.0.0-beta.1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      channel: ${{ steps.version.outputs.channel }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resolve tag
+        id: version
+        run: |
+          node Scripts/versioning.mjs resolve --tag "${{ inputs.tag || github.ref_name }}"
+
+  build:
+    name: Build unsigned IPA
+    needs: version
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Select Xcode 26
+        run: bash Scripts/ci/select-xcode.sh
+
+      - name: Generate project with release version
+        env:
+          MARKETING_VERSION: ${{ needs.version.outputs.version }}
+          CURRENT_PROJECT_VERSION: ${{ needs.version.outputs.build }}
+        run: |
+          node Scripts/generate-project.mjs
+          node Scripts/validate-project.mjs
+
+      - name: Select iPhone simulator
+        run: |
+          SIMULATOR_UDID="$(python3 Scripts/ci/select-simulator.py)"
+          echo "SIMULATOR_UDID=${SIMULATOR_UDID}" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project LittleD.xcodeproj \
+            -scheme LittleD \
+            -destination "id=${SIMULATOR_UDID}" \
+            -only-testing:LittleDTests \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            | tee xcodebuild-test.log
+
+      - name: Build unsigned IPA
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project LittleD.xcodeproj \
+            -scheme LittleD \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build
+
+          mkdir -p Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/LittleD.app Payload/
+          zip -qry "LittleD-${VERSION}.ipa" Payload
+          rm -rf Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LittleD-IPA
+          path: LittleD-*.ipa
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download IPA
+        uses: actions/download-artifact@v4
+        with:
+          name: LittleD-IPA
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+          BUILD: ${{ needs.version.outputs.build }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          IPA="$(find dist -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA" ]; then
+            echo "::error::No IPA was downloaded"
+            exit 1
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            RELEASE_FLAGS="--prerelease"
+          else
+            RELEASE_FLAGS="--latest"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --clobber
+            gh release edit "$TAG" \
+              --title "LittleD ${VERSION} (${BUILD})" \
+              $RELEASE_FLAGS
+          else
+            gh release create "$TAG" "$IPA" \
+              --title "LittleD ${VERSION} (${BUILD})" \
+              --generate-notes \
+              $RELEASE_FLAGS
+          fi
