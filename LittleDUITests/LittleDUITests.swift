@@ -43,10 +43,18 @@ final class LittleDUITests: XCTestCase {
         openDocument("document-row-demo.qmd", marker: "О документе", app: app)
         attach("07-quarto", app: app)
 
+        let formulas = app.webViews.staticTexts["Формулы"]
+        for _ in 0..<10 {
+            if formulas.exists && formulas.isHittable { break }
+            app.swipeUp()
+        }
+        Thread.sleep(forTimeInterval: 0.5)
+        attach("08-quarto-math", app: app)
+
         // 5. demo.html
         backToLibrary(app: app)
         openDocument("document-row-demo.html", marker: "Документ со своими стилями", app: app)
-        attach("08-html", app: app)
+        attach("09-html", app: app)
     }
 
     // MARK: - Actions

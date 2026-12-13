@@ -1,5 +1,7 @@
 # LittleD
 
+[![CI](https://github.com/l1ratch/LittleD-iOS/actions/workflows/ci.yml/badge.svg)](https://github.com/l1ratch/LittleD-iOS/actions/workflows/ci.yml)
+
 Нативное офлайн-приложение для iOS 26 для чтения `.md`, `.qmd` (Quarto) и `.html` с типографикой уровня Notion / GitHub и Liquid Glass в интерфейсе.
 
 > Статус: **Этап 4 из 4** — добавлены edge-case-тесты, устойчивое декодирование, отмена загрузки, ShareLink, CI на macOS 26 с unit/UI-тестами и скриншотами, релиз по тегам.

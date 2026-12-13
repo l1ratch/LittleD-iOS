@@ -94,6 +94,17 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             | tee xcodebuild-test.log
 
+      - name: Build Release configuration
+        run: |
+          xcodebuild build \
+            -project LittleD.xcodeproj \
+            -scheme LittleD \
+            -configuration Release \
+            -destination "id=${SIMULATOR_UDID}" \
+            -derivedDataPath DerivedDataRelease \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
       - name: Export screenshots
         if: always()
         run: python3 Scripts/ci/export-screenshots.py TestResults.xcresult Screenshots
