@@ -7,6 +7,7 @@
 - After adding, renaming or deleting a `.swift` file (app or tests), regenerate the project: `node Scripts/generate-project.mjs`, then `node Scripts/validate-project.mjs`.
 - Verify the offline web engine with `node Scripts/verify-web.mjs` after touching `Resources/Web` or vendored assets.
 - Run renderer edge-case tests with `npm ci && npm test` (jsdom) after touching `renderer.js`.
+- Regenerate the GBox app source with `node Scripts/generate-gbox-repo.mjs`; validate it offline with `node Scripts/generate-gbox-repo.mjs --check --require-icon`; generator tests run with `npm run test:gbox`.
 - Validate `Info.plist` with `python -c "import plistlib; plistlib.load(open('LittleD/Info.plist','rb'))"`.
 - `LittleDUITests` captures screenshots; CI exports them from the `.xcresult` and publishes the **LittleD-screenshots** artifact.
 - CI (`.github/workflows/ci.yml`) runs static checks on Ubuntu, then Xcode 26 tests/screenshots on `macos-26`. Releases are tag-driven (`v1.2.3`) via `release.yml` and `Scripts/versioning.mjs`.
@@ -23,6 +24,7 @@
 - User-facing strings are Russian; identifiers and comments are English.
 - Public entry points of `LibraryStore` throw `LibraryError`; callers present `localizedDescription`.
 - Bundled assets are resolved through `WebResources.url(for:)`, which tolerates both `Web/` and flat bundle layouts.
+- `docs/gbox-repo.json` is generated from GitHub Releases by `Scripts/generate-gbox-repo.mjs` (GBox source format 1.1.2, one entry per channel: `LittleD` stable, `LittleD Beta` prereleases) and is never hand-edited. `release.yml` regenerates and commits it back to `main` with `[skip ci]`; GBox fetches the JSON and `docs/gbox-icon.png` through `raw.githubusercontent.com`, so links stay absolute.
 
 ## Layout
 
@@ -35,8 +37,9 @@ LittleD/Views         Library, Reader (ReaderView, ReaderPageModel, TableOfConte
 LittleDTests          Swift Testing: QuartoPreprocessor, ReaderSettings, DocumentTextDecoder, ReaderDocumentLoader
 LittleDUITests        XCUITest screenshots for CI
 Resources/Web         template.html, renderer.js, css themes, vendor JS, DemoFiles
-Scripts               project generator, validators, icon generator, versioning
+Scripts               project generator, validators, icon generator, versioning, GBox source
 Scripts/ci            Xcode/simulator selection, screenshot export, job summary
+docs                  generated GBox app source (gbox-repo.json) and its icon
 .github/workflows     ci.yml, release.yml
 ```
 

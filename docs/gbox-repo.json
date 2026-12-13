@@ -1,0 +1,26 @@
+{
+  "version": "1.1.2",
+  "sourceName": "LittleD",
+  "sourceAuthor": "l1ratch",
+  "sourceLinkTitle": "GitHub",
+  "sourceLinkUrl": "https://github.com/l1ratch/LittleD-iOS",
+  "sourceImage": "https://raw.githubusercontent.com/l1ratch/LittleD-iOS/main/docs/gbox-icon.png",
+  "sourceUpdateTime": "2026-12-13T11:12:04+0000",
+  "sourceDescription": "Офлайн-читалка Markdown, Quarto и HTML для iOS 26: Liquid Glass, темы Notion и GitHub, KaTeX, содержание и подсветка кода.",
+  "appCategories": [
+    "Чтение",
+    "Утилиты"
+  ],
+  "appRepositories": [
+    {
+      "appType": "SELF_SIGN",
+      "appCateIndex": 0,
+      "appUpdateTime": "2026-12-13T11:12:04+0000",
+      "appName": "LittleD Beta",
+      "appVersion": "1.0.0-beta.1",
+      "appImage": "https://raw.githubusercontent.com/l1ratch/LittleD-iOS/main/docs/gbox-icon.png",
+      "appPackage": "https://github.com/l1ratch/LittleD-iOS/releases/download/v1.0.0-beta.1/LittleD-1.0.0.ipa",
+      "appDescription": "Предварительная сборка LittleD: офлайн-читалка Markdown, Quarto и HTML. iOS 26+. 1,1 МБ."
+    }
+  ]
+}

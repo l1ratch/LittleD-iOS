@@ -121,6 +121,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Download IPA
         uses: actions/download-artifact@v4
@@ -160,3 +162,45 @@ jobs:
               --generate-notes \
               $RELEASE_FLAGS
           fi
+
+      - name: Generate GBox app source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node Scripts/generate-gbox-repo.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --tag "$TAG" \
+            --version "$VERSION"
+
+      - name: Validate GBox app source
+        run: |
+          node Scripts/generate-gbox-repo.mjs \
+            --check --require-icon \
+            --repo "$GITHUB_REPOSITORY"
+
+      - name: Commit GBox app source
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/gbox-repo.json docs/gbox-icon.png
+          if git diff --cached --quiet; then
+            echo "GBox source is unchanged"
+            exit 0
+          fi
+          git commit -m "Publish GBox source for ${TAG} [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              echo "GBox source pushed to main"
+              exit 0
+            fi
+            echo "Push attempt ${attempt} lost a race with main, retrying"
+            sleep 5
+          done
+          echo "::error::Could not push the GBox source to main"
+          exit 1

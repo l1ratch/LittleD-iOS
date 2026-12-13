@@ -49,6 +49,12 @@ jobs:
       - name: Renderer edge-case tests
         run: npm test
 
+      - name: GBox source generator tests
+        run: npm run test:gbox
+
+      - name: Validate GBox app source
+        run: node Scripts/generate-gbox-repo.mjs --check --require-icon
+
       - name: Validate release tag parser
         run: node Scripts/versioning.mjs resolve --tag v1.2.3 --build 42
 

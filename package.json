@@ -5,7 +5,8 @@
   "description": "Offline web renderer tests for LittleD (jsdom).",
   "scripts": {
     "test": "node Scripts/test-renderer.mjs",
-    "test:web": "node Scripts/test-renderer.mjs"
+    "test:web": "node Scripts/test-renderer.mjs",
+    "test:gbox": "node Scripts/test-gbox-repo.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.2.0"

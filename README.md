@@ -37,10 +37,22 @@
 - Битый или нечитаемый файл показывает карточку ошибки, пустой — «Документ пуст.», UTF-16/UTF-8 BOM/Latin-1 декодируются, отменённая загрузка не публикует устаревший текст.
 - Быстрые переключения темы/схемы/масштаба сходятся к последнему значению: `LittleD.applySettings` вызывается одной операцией и повторяется при гонке.
 
+## Установка через GBox
+
+Готовые сборки лежат в [GitHub Releases](https://github.com/l1ratch/LittleD-iOS/releases). Чтобы ставить и обновлять их с iPhone через [GBox](https://gbox.run), добавьте постоянную ссылку на источник приложений:
+
+```
+https://raw.githubusercontent.com/l1ratch/LittleD-iOS/main/docs/gbox-repo.json
+```
+
+- В GBox: **Источники** → **+** → вставьте ссылку → добавьте. Появятся **LittleD** (стабильные сборки) и **LittleD Beta** (пререлизы); при обновлении релиза GBox предложит новую версию.
+- Скачивание идёт напрямую из Releases (`LittleD-<version>.ipa`), подпись — вашим сертификатом внутри GBox.
+- Источник собирает `Scripts/generate-gbox-repo.mjs`: берёт последний стабильный и последний beta-релиз, `.ipa`-ассет, его размер и дату, иконку из репозитория. После каждой публикации `release.yml` перегенерирует `docs/gbox-repo.json` и коммитит его в `main` (`[skip ci]`), поэтому ссылка не меняется.
+
 ## CI и релизы
 
-- `.github/workflows/ci.yml`: на `ubuntu-latest` проверяются синхронность генератора (`git diff --exit-code`), `validate-project`, `verify-web`, `Info.plist`, jsdom-тесты и парсер тегов. На `macos-26` выбирается Xcode 26, iPhone-симулятор iOS 26, запускаются `LittleDTests` и `LittleDUITests`, скриншоты экспортируются в артефакт **LittleD-screenshots** и встраиваются в Job Summary.
-- `.github/workflows/release.yml`: тег `v1.2.3` (или `v1.2.3-beta.1`) задаёт `MARKETING_VERSION`, build — `CURRENT_PROJECT_VERSION`; собирается неподписанный IPA и публикуется GitHub Release.
+- `.github/workflows/ci.yml`: на `ubuntu-latest` проверяются синхронность генератора (`git diff --exit-code`), `validate-project`, `verify-web`, `Info.plist`, jsdom-тесты, GBox-источник и парсер тегов. На `macos-26` выбирается Xcode 26, iPhone-симулятор iOS 26, запускаются `LittleDTests` и `LittleDUITests`, скриншоты экспортируются в артефакт **LittleD-screenshots** и встраиваются в Job Summary.
+- `.github/workflows/release.yml`: тег `v1.2.3` (или `v1.2.3-beta.1`) задаёт `MARKETING_VERSION`, build — `CURRENT_PROJECT_VERSION`; собирается неподписанный IPA, публикуется GitHub Release и обновляется GBox-источник в `main`.
 - `LittleDUITests` снимает: библиотеку, `demo.md` в Notion/GitHub × светлой/тёмной, TOC, `demo.qmd` и `demo.html`.
 
 ## Что умеет web-движок
@@ -71,8 +83,9 @@ Resources/Web/    web-движок и демо-файлы (копируется 
   renderer.js     markdown -> HTML, callouts, код, математика, TOC, масштаб шрифта
   css/            base.css, theme-notion.css, theme-github.css
   vendor/         markdown-it, highlight.js, KaTeX, DOMPurify (см. VENDORS.md)
-Scripts/          генератор Xcode-проекта, валидаторы, иконка, versioning
+Scripts/          генератор Xcode-проекта, валидаторы, иконка, versioning, GBox-источник
 Scripts/ci/       выбор Xcode/симулятора, экспорт скриншотов, Job Summary
+docs/             gbox-repo.json и иконка — источник приложений для GBox
 .github/          ci.yml и release.yml
 ```
 
@@ -87,6 +100,9 @@ node Scripts/verify-web.mjs         # проверить web-ассеты и ш�
 npm test                            # jsdom edge-case-тесты renderer.js
 node Scripts/versioning.mjs resolve --tag v1.2.3 --build 42
 node Scripts/make-icon.mjs          # перерисовать иконку 1024×1024
+node Scripts/generate-gbox-repo.mjs # пересобрать docs/gbox-repo.json из GitHub Releases
+npm run test:gbox                   # тесты генератора GBox-источника
+node Scripts/generate-gbox-repo.mjs --check --require-icon  # проверить JSON и иконку
 ```
 
 Проект использует классический `objectVersion 56` и явные ссылки на файлы, поэтому после добавления новых `.swift` в приложение или тесты запустите генератор, затем валидатор.
