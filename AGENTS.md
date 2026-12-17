@@ -33,7 +33,8 @@ LittleD/App           App entry, AppDelegate, OpenURLInbox
 LittleD/Models        DocumentFile, DocumentFormat, HeadingItem, ReaderTheme, ReaderScheme, ReaderSettings, UTType
 LittleD/Services      LibraryStore, LibraryError, QuartoPreprocessor, WebResources, ReaderNavigationDecider,
                       DocumentTextDecoder, ReaderDocumentLoader, ReaderPageError
-LittleD/Views         Library, Reader (ReaderView, ReaderPageModel, TableOfContentsSheet, ReaderSettingsSheet)
+LittleD/Views         Library (LibraryView, DocumentPickerView), Reader (ReaderView, ReaderPageModel,
+                      TableOfContentsSheet, ReaderSettingsSheet)
 LittleDTests          Swift Testing: QuartoPreprocessor, ReaderSettings, DocumentTextDecoder, ReaderDocumentLoader
 LittleDUITests        XCUITest screenshots for CI
 Resources/Web         template.html, renderer.js, css themes, vendor JS, DemoFiles
@@ -53,6 +54,12 @@ docs                  generated GBox app source (gbox-repo.json) and its icon
 - HTML documents keep their own typography and colour; the A-/A+ scale and Notion/GitHub themes apply to Markdown and Quarto.
 - The toolbar shares the original file (`ShareLink`); reader settings show the document format, size and modification date.
 - `ReaderDocumentLoader` decodes UTF-8/UTF-16/Latin-1 and checks task cancellation before reading, after reading and after preprocessing; a cancelled load never publishes text.
+- The reading surface scrolls vertically only, and three pieces hold that: `overflow-x: clip` on `html`/`body` in `base.css` (not `hidden`: `clip` keeps the viewport from becoming a horizontal scroll container), `max-width: 100%` on wide blocks with their own `overflow-x: auto` (`pre`, `.table-scroll`, `.ld-math-display`), and `.scrollBounceBehavior(.basedOnSize, axes: .horizontal)` on the `WebView`. Without all three the text drifted sideways on device during vertical scrolling.
+
+## Library screen
+
+- Files are imported through `DocumentPickerView`, a `UIViewControllerRepresentable` around `UIDocumentPickerViewController(forOpeningContentTypes:asCopy: true)` presented in a `.sheet`. SwiftUI's `.fileImporter` left the picker's «Открыть» button inert on iOS 26 (the sheet never closed and nothing was imported), so do not go back to it.
+- The picker accepts `UTType.readerImportableTypes`, which includes `.data` so provider copies of `.qmd`/`.md` the system has not typed still appear; `DocumentFormat(url:)` validates the extension again before `LibraryStore.importFile(at:)` copies the file into `Documents/Library`.
 
 
 ## Web engine contract

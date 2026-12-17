@@ -39,12 +39,15 @@ struct LibraryView: View {
                         .accessibilityHint("Добавляет документ в библиотеку")
                     }
                 }
-                .fileImporter(
-                    isPresented: $isImporterPresented,
-                    allowedContentTypes: UTType.readerImportableTypes,
-                    allowsMultipleSelection: true
-                ) { result in
-                    handleImport(result)
+                .sheet(isPresented: $isImporterPresented) {
+                    DocumentPickerView(
+                        contentTypes: UTType.readerImportableTypes,
+                        onPick: { urls in
+                            isImporterPresented = false
+                            handlePickedDocuments(urls)
+                        },
+                        onCancel: { isImporterPresented = false }
+                    )
                 }
                 .alert("Переименовать", isPresented: renameAlertIsPresented, presenting: renameTarget) { document in
                     TextField("Название", text: $renameText)
@@ -151,22 +154,25 @@ struct LibraryView: View {
         }
     }
 
-    private func handleImport(_ result: Result<[URL], any Error>) {
-        switch result {
-        case .success(let urls):
-            guard !urls.isEmpty else { return }
-            Task {
-                for url in urls {
-                    do {
-                        try await library.importFile(at: url)
-                    } catch {
-                        present(error)
-                        break
-                    }
+    /// The picker hands out readable copies, filtered once more here so a file
+    /// with an unsupported extension never reaches the library.
+    private func handlePickedDocuments(_ urls: [URL]) {
+        let supported = urls.filter { DocumentFormat(url: $0) != nil }
+        guard !supported.isEmpty else {
+            if let first = urls.first {
+                present(LibraryError.unsupportedFormat(first.pathExtension))
+            }
+            return
+        }
+        Task {
+            for url in supported {
+                do {
+                    try await library.importFile(at: url)
+                } catch {
+                    present(error)
+                    break
                 }
             }
-        case .failure(let error):
-            present(error)
         }
     }
 

@@ -37,7 +37,15 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   background: var(--bg);
+  /* The reader scrolls vertically only. `clip` (rather than `hidden`) stops the
+     viewport from becoming a horizontal scroll container, so the text can no
+     longer drift sideways while a vertical gesture is in flight; anything wide
+     scrolls inside its own box instead of widening the page. */
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -48,6 +56,20 @@ body {
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Wide elements never widen the page: each one scrolls inside its own box
+   (`pre`, `.table-scroll`, `.ld-math-display`). */
+img,
+video,
+svg,
+iframe,
+pre,
+table,
+.katex-display,
+.ld-math-display,
+.table-scroll {
+  max-width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,9 +9,11 @@ extension UTType {
     /// so resolve it by identifier and fall back to plain text.
     static let markdownDocument = UTType("net.daringfireball.markdown") ?? .plainText
 
-    /// Types offered by the document picker. The extension is validated again
-    /// on import, because some providers hand out `.md` files as plain text.
+    /// Types offered by the document picker. `.data` is the broadest file type,
+    /// so a provider copy the system has not typed yet (Quarto's `.qmd` above
+    /// all) still appears in the picker; the extension is validated again on
+    /// import, and anything unsupported is rejected there with a clear message.
     static var readerImportableTypes: [UTType] {
-        [.quartoDocument, .markdownDocument, .html, .plainText]
+        [.markdownDocument, .quartoDocument, .html, .plainText, .data]
     }
 }

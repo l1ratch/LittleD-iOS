@@ -37,6 +37,10 @@ struct ReaderView: View {
             .background(Color(uiColor: .systemBackground))
             .webViewBackForwardNavigationGestures(.disabled)
             .webViewMagnificationGestures(.disabled)
+            // A WebView scrolls like a ScrollView: with `.basedOnSize` the
+            // horizontal axis stops bouncing when the document fits, so a
+            // vertical swipe can no longer nudge the page sideways.
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .overlay { statusOverlay }
             .overlay(alignment: .bottom) { floatingControls }
             .navigationTitle(document.title)
